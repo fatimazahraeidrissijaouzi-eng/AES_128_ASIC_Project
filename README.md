@@ -1,8 +1,8 @@
-# AES-128 Hardware Accelerator — RTL Design and ASIC Physical Implementation
+# AES-128 Hardware Accelerator — RTL, DFT and ASIC Physical Implementation
 
 AES-128 encryption accelerator in **SystemVerilog**, with functional testbenches, **Yosys** synthesis and a physical-design run performed using **OpenROAD Flow Scripts** on the **Nangate45** platform.
 
-> **Status:** RTL, synthesis and a complete physical-design flow have been run. Final physical sign-off, reproducibility artifacts and full verification evidence still need to be documented. This is an educational open-source ASIC flow, not a fabricated or sign-off-qualified chip.
+> **Status:** Original RTL and DFT-enhanced physical implementation completed through GDS generation. Final DFT reports and layout image are committed; physical sign-off and complete verification evidence remain outstanding.
 
 ## Tools
 
@@ -36,7 +36,7 @@ Two known-answer cases are encoded in `tb/tb_aes_128_advanced.sv`:
 
 **Observed simulation evidence (ModelSim SE-64 10.6d screenshot, 2026-11-19):** the `tb_aes_128_accelerator` simulation transcript displays `TOTAL TESTS = 5`, `TOTAL ERRORS = 0`, and `AES ACCELERATOR TEST PASSED`. This confirms the five checks in that run, but does not independently establish that the separate advanced testbench was executed. A machine-readable transcript has not yet been committed.
 
-## Implementation status
+## Original non-DFT implementation status
 
 | Stage | Evidence / status |
 | --- | --- |
@@ -59,6 +59,38 @@ See [physical_design/STATUS.md](physical_design/STATUS.md) and the original [Ope
 1. Optionally commit a ModelSim/Questa transcript or screenshot documenting the already observed 5/5 successful accelerator tests; separately verify the advanced testbench if broader coverage is required.
 2. Document the remaining max-capacitance limitation; do not claim timing/electrical sign-off.
 3. Optionally perform independent final DRC and post-repair parasitic STA if full physical sign-off is required.
+
+## DFT extension and final physical implementation
+
+The DFT variant adds a 388-bit scan chain to the accelerator's input, output and control registers, with scan enable, scan input and scan output. The original functional RTL is retained.
+
+- [DFT RTL](rtl/dft/): scan flip-flop, scan chain, accelerator wrapper and fault-injection models.
+- [DFT testbenches](tb/dft/): functional/scan tests and targeted stuck-at fault simulation.
+- [Pattern generator](scripts/dft/generate_test_patterns.py): two uniform scan vectors (all ones and all zeros), mapping 388 SA0 and 388 SA1 targets (776 total). Run from the repository root with `python3 scripts/dft/generate_test_patterns.py` to regenerate CSV and memory files in `reports/dft/`.
+- Mapping faults to patterns is not proof of measured fault coverage. Simulation transcripts and coverage reports are not yet committed; no full AES gate-level ATPG coverage is claimed.
+
+### Final DFT physical results
+
+| Metric | Result |
+| --- | --- |
+| Platform | Nangate45 / FreePDK45 |
+| Target clock | 100 MHz (10 ns) |
+| Estimated Fmax | 111.88 MHz |
+| Worst setup slack | +1.06 ns |
+| Worst hold slack | +0.11 ns |
+| Setup WNS / TNS | 0 / 0 ns |
+| Estimated total power | 12.9 mW |
+| Worst VDD / VSS IR drop | 0.463 / 0.480 mV |
+
+Power and IR drop use extracted parasitics and assumed global activity of 10%, duty cycle 50%, VDD 1.1 V, typical library. These are model-based estimates, not silicon measurements.
+
+![Final AES DFT layout](layout/aes_dft_layout.png)
+
+Evidence: [final timing report](reports/physical_dft/6_finish.rpt), [KLayout DRC database](reports/physical_dft/6_drc.lyrdb), [power and IR report](reports/physical_dft/6_power_ir_activity10.rpt), [final SDC](layout/6_final.sdc).
+
+### Limitations
+
+The final DFT run has 22 antenna DRC markers and 5 maximum-capacitance violations. The original non-DFT run described above is separate. Final GDSII was generated locally but is not committed due to size. Full LVS, formal equivalence, exhaustive fault coverage and manufacturing sign-off are not established. The DFT-specific flow configuration and simulation evidence remain to be archived. This is an educational RTL-to-GDS project, not a fabrication-ready chip.
 
 ## License
 
