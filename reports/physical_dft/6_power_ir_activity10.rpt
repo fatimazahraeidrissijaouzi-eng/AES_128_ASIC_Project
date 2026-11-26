@@ -1,0 +1,58 @@
+OpenROAD 26Q1-2900-gdf79404cd8 
+Features included (+) or not (-): +GPU +GUI +Python
+This program is licensed under the BSD-3 license. See the LICENSE file for details.
+Components of this program may be licensed under more restrictive licenses which must be honored.
+openroad> read_liberty platforms/nangate45/lib/NangateOpenCellLibrary_typical.lib
+1
+openroad> read_db results/nangate45/aes_128_accelerator_dft/base/6_final.odb
+openroad> read_sdc results/nangate45/aes_128_accelerator_dft/base/6_final.sdc
+openroad> read_spef results/nangate45/aes_128_accelerator_dft/base/6_final.spef
+1
+openroad> 
+openroad> set_propagated_clock [all_clocks]
+openroad> set_power_activity -global -activity 0.1 -duty 0.5
+openroad> 
+openroad> report_power
+Group                  Internal  Switching    Leakage      Total
+                          Power      Power      Power      Power (Watts)
+----------------------------------------------------------------
+Sequential             1.80e-04   4.68e-05   3.46e-05   2.62e-04   2.0%
+Combinational          3.25e-03   5.48e-03   3.67e-03   1.24e-02  95.9%
+Clock                  1.11e-04   1.49e-04   4.03e-06   2.64e-04   2.0%
+Macro                  0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+Pad                    0.00e+00   0.00e+00   0.00e+00   0.00e+00   0.0%
+----------------------------------------------------------------
+Total                  3.54e-03   5.67e-03   3.71e-03   1.29e-02 100.0%
+                          27.4%      43.9%      28.7%
+openroad> 
+openroad> set_pdnsim_net_voltage -net VDD -voltage 1.1
+openroad> analyze_power_grid -net VDD
+[INFO PSM-0040] All shapes on net VDD are connected.
+########## IR report #################
+Net              : VDD
+Corner           : default
+Total power      : 1.29e-02 W
+Supply voltage   : 1.10e+00 V
+Worstcase voltage: 1.10e+00 V
+Average voltage  : 1.10e+00 V
+Average IR drop  : 2.03e-04 V
+Worstcase IR drop: 4.63e-04 V
+Percentage drop  : 0.04 %
+######################################
+openroad> 
+openroad> set_pdnsim_net_voltage -net VSS -voltage 0.0
+openroad> analyze_power_grid -net VSS
+[INFO PSM-0040] All shapes on net VSS are connected.
+########## IR report #################
+Net              : VSS
+Corner           : default
+Total power      : 1.29e-02 W
+Supply voltage   : 0.00e+00 V
+Worstcase voltage: 4.80e-04 V
+Average voltage  : 1.95e-04 V
+Average IR drop  : 1.95e-04 V
+Worstcase IR drop: 4.80e-04 V
+Percentage drop  : 0.04 %
+######################################
+openroad> 
+openroad> exit
